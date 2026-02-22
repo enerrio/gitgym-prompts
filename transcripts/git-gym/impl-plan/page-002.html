@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code transcript - page 2</title>
+    <style>
+:root { --bg-color: #f5f5f5; --card-bg: #ffffff; --user-bg: #e3f2fd; --user-border: #1976d2; --assistant-bg: #f5f5f5; --assistant-border: #9e9e9e; --thinking-bg: #fff8e1; --thinking-border: #ffc107; --thinking-text: #666; --tool-bg: #f3e5f5; --tool-border: #9c27b0; --tool-result-bg: #e8f5e9; --tool-error-bg: #ffebee; --text-color: #212121; --text-muted: #757575; --code-bg: #263238; --code-text: #aed581; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 16px; line-height: 1.6; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin-bottom: 24px; padding-bottom: 8px; border-bottom: 2px solid var(--user-border); }
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--user-border); padding-bottom: 8px; margin-bottom: 24px; }
+.header-row h1 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; flex: 1; min-width: 200px; }
+.message { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.message.user { background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.message.assistant { background: var(--card-bg); border-left: 4px solid var(--assistant-border); }
+.message.tool-reply { background: #fff8e1; border-left: 4px solid #ff9800; }
+.tool-reply .role-label { color: #e65100; }
+.tool-reply .tool-result { background: transparent; padding: 0; margin: 0; }
+.tool-reply .tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.message-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.role-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.user .role-label { color: var(--user-border); }
+time { color: var(--text-muted); font-size: 0.8rem; }
+.timestamp-link { color: inherit; text-decoration: none; }
+.timestamp-link:hover { text-decoration: underline; }
+.message:target { animation: highlight 2s ease-out; }
+@keyframes highlight { 0% { background-color: rgba(25, 118, 210, 0.2); } 100% { background-color: transparent; } }
+.message-content { padding: 16px; }
+.message-content p { margin: 0 0 12px 0; }
+.message-content p:last-child { margin-bottom: 0; }
+.thinking { background: var(--thinking-bg); border: 1px solid var(--thinking-border); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.9rem; color: var(--thinking-text); }
+.thinking-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #f57c00; margin-bottom: 8px; }
+.thinking p { margin: 8px 0; }
+.assistant-text { margin: 8px 0; }
+.tool-use { background: var(--tool-bg); border: 1px solid var(--tool-border); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-header { font-weight: 600; color: var(--tool-border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.tool-icon { font-size: 1.1rem; }
+.tool-description { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+.tool-result { background: var(--tool-result-bg); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-result.tool-error { background: var(--tool-error-bg); }
+.file-tool { border-radius: 8px; padding: 12px; margin: 12px 0; }
+.write-tool { background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%); border: 1px solid #4caf50; }
+.edit-tool { background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%); border: 1px solid #ff9800; }
+.file-tool-header { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.write-header { color: #2e7d32; }
+.edit-header { color: #e65100; }
+.file-tool-icon { font-size: 1rem; }
+.file-tool-path { font-family: monospace; background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 4px; }
+.file-tool-fullpath { font-family: monospace; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; word-break: break-all; }
+.file-content { margin: 0; }
+.edit-section { display: flex; margin: 4px 0; border-radius: 4px; overflow: hidden; }
+.edit-label { padding: 8px 12px; font-weight: bold; font-family: monospace; display: flex; align-items: flex-start; }
+.edit-old { background: #fce4ec; }
+.edit-old .edit-label { color: #b71c1c; background: #f8bbd9; }
+.edit-old .edit-content { color: #880e4f; }
+.edit-new { background: #e8f5e9; }
+.edit-new .edit-label { color: #1b5e20; background: #a5d6a7; }
+.edit-new .edit-content { color: #1b5e20; }
+.edit-content { margin: 0; flex: 1; background: transparent; font-size: 0.85rem; }
+.edit-replace-all { font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+.write-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #e6f4ea); }
+.edit-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff0e5); }
+.todo-list { background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); border: 1px solid #81c784; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.todo-header { font-weight: 600; color: #2e7d32; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.todo-items { list-style: none; margin: 0; padding: 0; }
+.todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.9rem; }
+.todo-item:last-child { border-bottom: none; }
+.todo-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+.todo-completed .todo-icon { color: #2e7d32; background: rgba(46, 125, 50, 0.15); }
+.todo-completed .todo-content { color: #558b2f; text-decoration: line-through; }
+.todo-in-progress .todo-icon { color: #f57c00; background: rgba(245, 124, 0, 0.15); }
+.todo-in-progress .todo-content { color: #e65100; font-weight: 500; }
+.todo-pending .todo-icon { color: #757575; background: rgba(0,0,0,0.05); }
+.todo-pending .todo-content { color: #616161; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; word-wrap: break-word; }
+pre.json { color: #e0e0e0; }
+code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+.user-content { margin: 0; }
+.truncatable { position: relative; }
+.truncatable.truncated .truncatable-content { max-height: 200px; overflow: hidden; }
+.truncatable.truncated::after { content: ''; position: absolute; bottom: 32px; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, var(--card-bg)); pointer-events: none; }
+.message.user .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--user-bg)); }
+.message.tool-reply .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.tool-use .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-bg)); }
+.tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-result-bg)); }
+.expand-btn { display: none; width: 100%; padding: 8px 16px; margin-top: 4px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
+.expand-btn:hover { background: rgba(0,0,0,0.1); }
+.truncatable.truncated .expand-btn, .truncatable.expanded .expand-btn { display: block; }
+.pagination { display: flex; justify-content: center; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+.pagination a, .pagination span { padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; }
+.pagination a { background: var(--card-bg); color: var(--user-border); border: 1px solid var(--user-border); }
+.pagination a:hover { background: var(--user-bg); }
+.pagination .current { background: var(--user-border); color: white; }
+.pagination .disabled { color: var(--text-muted); border: 1px solid #ddd; }
+.pagination .index-link { background: var(--user-border); color: white; }
+details.continuation { margin-bottom: 16px; }
+details.continuation summary { cursor: pointer; padding: 12px 16px; background: var(--user-bg); border-left: 4px solid var(--user-border); border-radius: 12px; font-weight: 500; color: var(--text-muted); }
+details.continuation summary:hover { background: rgba(25, 118, 210, 0.15); }
+details.continuation[open] summary { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+.index-item { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.index-item a { display: block; text-decoration: none; color: inherit; }
+.index-item a:hover { background: rgba(25, 118, 210, 0.1); }
+.index-item-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.index-item-number { font-weight: 600; color: var(--user-border); }
+.index-item-content { padding: 16px; }
+.index-item-stats { padding: 8px 16px 12px 32px; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.06); }
+.index-item-commit { margin-top: 6px; padding: 4px 8px; background: #fff3e0; border-radius: 4px; font-size: 0.85rem; color: #e65100; }
+.index-item-commit code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
+.commit-card { margin: 8px 0; padding: 10px 14px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 6px; }
+.commit-card a { text-decoration: none; color: #5d4037; display: block; }
+.commit-card a:hover { color: #e65100; }
+.commit-card-hash { font-family: monospace; color: #e65100; font-weight: 600; margin-right: 8px; }
+.index-commit { margin-bottom: 12px; padding: 10px 16px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.index-commit a { display: block; text-decoration: none; color: inherit; }
+.index-commit a:hover { background: rgba(255, 152, 0, 0.1); margin: -10px -16px; padding: 10px 16px; border-radius: 8px; }
+.index-commit-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 4px; }
+.index-commit-hash { font-family: monospace; color: #e65100; font-weight: 600; }
+.index-commit-msg { color: #5d4037; }
+.index-item-long-text { margin-top: 8px; padding: 12px; background: var(--card-bg); border-radius: 8px; border-left: 3px solid var(--assistant-border); }
+.index-item-long-text .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--card-bg)); }
+.index-item-long-text-content { color: var(--text-color); }
+#search-box { display: none; align-items: center; gap: 8px; }
+#search-box input { padding: 6px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; width: 180px; }
+#search-box button, #modal-search-btn, #modal-close-btn { background: var(--user-border); color: white; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#search-box button:hover, #modal-search-btn:hover { background: #1565c0; }
+#modal-close-btn { background: var(--text-muted); margin-left: 8px; }
+#modal-close-btn:hover { background: #616161; }
+#search-modal[open] { border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.2); padding: 0; width: 90vw; max-width: 900px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column; }
+#search-modal::backdrop { background: rgba(0,0,0,0.5); }
+.search-modal-header { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid var(--assistant-border); background: var(--bg-color); border-radius: 12px 12px 0 0; }
+.search-modal-header input { flex: 1; padding: 8px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; }
+#search-status { padding: 8px 16px; font-size: 0.85rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+#search-results { flex: 1; overflow-y: auto; padding: 16px; }
+.search-result { margin-bottom: 16px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.search-result a { display: block; text-decoration: none; color: inherit; }
+.search-result a:hover { background: rgba(25, 118, 210, 0.05); }
+.search-result-page { padding: 6px 12px; background: rgba(0,0,0,0.03); font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.search-result-content { padding: 12px; }
+.search-result mark { background: #fff59d; padding: 1px 2px; border-radius: 2px; }
+@media (max-width: 600px) { body { padding: 8px; } .message, .index-item { border-radius: 8px; } .message-content, .index-item-content { padding: 12px; } pre { font-size: 0.8rem; padding: 8px; } #search-box input { width: 120px; } #search-modal[open] { width: 95vw; height: 90vh; } }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1><a href="index.html" style="color: inherit; text-decoration: none;">Claude Code transcript</a> - page 2/3</h1>
+        
+
+<div class="pagination">
+<a href="index.html" class="index-link">Index</a>
+<a href="page-001.html">&larr; Prev</a>
+<a href="page-001.html">1</a>
+<span class="current">2</span>
+<a href="page-003.html">3</a>
+<a href="page-003.html">Next &rarr;</a>
+</div>
+
+        
+<div class="message user" id="msg-2026-02-18T04-24-30-214Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-02-18T04-24-30-214Z" class="timestamp-link"><time datetime="2026-02-18T04:24:30.214Z" data-timestamp="2026-02-18T04:24:30.214Z">2026-02-18T04:24:30.214Z</time></a></div><div class="message-content">
+<div class="user-content"><p><local-command-stdout>Session renamed to: impl-plan</local-command-stdout></p></div></div></div>
+<div class="message user" id="msg-2026-02-18T04-25-00-734Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-02-18T04-25-00-734Z" class="timestamp-link"><time datetime="2026-02-18T04:25:00.734Z" data-timestamp="2026-02-18T04:25:00.734Z">2026-02-18T04:25:00.734Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Read @specs/README.md. Based on this spec, generate an implementation plan at specs/PLAN.md with small, ordered, independently testable tasks. Do not implement anything yet.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-25-02-684Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-25-02-684Z" class="timestamp-link"><time datetime="2026-02-18T04:25:02.684Z" data-timestamp="2026-02-18T04:25:02.684Z">2026-02-18T04:25:02.684Z</time></a></div><div class="message-content">
+<div class="assistant-text"></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-25-03-482Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-25-03-482Z" class="timestamp-link"><time datetime="2026-02-18T04:25:03.482Z" data-timestamp="2026-02-18T04:25:03.482Z">2026-02-18T04:25:03.482Z</time></a></div><div class="message-content">
+<div class="thinking"><div class="thinking-label">Thinking</div><p>The user wants me to create an implementation plan based on the spec they've already read. Let me analyze the spec and create a detailed, ordered plan with small, independently testable tasks.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-25-03-856Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-25-03-856Z" class="timestamp-link"><time datetime="2026-02-18T04:25:03.856Z" data-timestamp="2026-02-18T04:25:03.856Z">2026-02-18T04:25:03.856Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>I'll create the implementation plan based on the spec.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-26-03-834Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-26-03-834Z" class="timestamp-link"><time datetime="2026-02-18T04:26:03.834Z" data-timestamp="2026-02-18T04:26:03.834Z">2026-02-18T04:26:03.834Z</time></a></div><div class="message-content"><div class="file-tool write-tool" data-tool-id="toolu_01HwtUgi2nEYe5GVNcb5Wi18">
+<div class="file-tool-header write-header"><span class="file-tool-icon">📝</span> Write <span class="file-tool-path">PLAN.md</span></div>
+<div class="file-tool-fullpath">/Users/enerrio/projects/git-gym/specs/PLAN.md</div>
+<div class="truncatable"><div class="truncatable-content"><pre class="file-content"># gitgym - Implementation Plan
+
+Small, ordered, independently testable tasks.
+
+---
+
+## Phase 1: Project Scaffolding
+
+### 1.1 Initialize the uv project
+- Run `uv init` and configure `pyproject.toml` with project metadata, Python &gt;=3.12, `click` dependency, `[project.scripts]` entry point, and hatchling build backend.
+- Add `watchdog` as an optional dependency under `[project.optional-dependencies] watch`.
+- Run `uv sync` to generate `uv.lock`.
+- **Test:** `uv run python -c &#34;import gitgym&#34;` succeeds.
+
+### 1.2 Create package skeleton
+- Create `src/gitgym/__init__.py` (empty or version only).
+- Create `src/gitgym/__main__.py` with `from gitgym.cli import main; main()`.
+- Create `src/gitgym/cli.py` with a click group `main` and a single placeholder command (e.g., `gitgym --help`).
+- **Test:** `uv run gitgym --help` prints help text.
+
+---
+
+## Phase 2: Configuration and Exercise Loading
+
+### 2.1 Config module (`config.py`)
+- Define constants: `WORKSPACE_DIR = ~/.gitgym/exercises/`, `PROGRESS_FILE = ~/.gitgym/progress.json`, `EXERCISES_PACKAGE_DIR` (path to bundled `exercises/` directory).
+- Provide a helper to ensure workspace dir exists (`ensure_workspace()`).
+- **Test:** Import `config` and verify paths are `Path` objects pointing to expected locations.
+
+### 2.2 Exercise model and TOML parsing (`exercise.py`)
+- Define a dataclass `Exercise` with fields: `name`, `topic`, `title`, `description`, `goal_summary`, `hints` (list of str), `path` (path to exercise source dir), `order_key` (for sorting, derived from directory names).
+- Write `load_exercise(exercise_dir: Path) -&gt; Exercise` that parses `exercise.toml`.
+- Write `load_all_exercises() -&gt; list[Exercise]` that discovers and loads all exercises from the package `exercises/` directory, sorted by directory naming convention.
+- **Test:** Create a minimal `exercise.toml` in a temp dir, call `load_exercise()`, verify all fields are populated correctly. Call `load_all_exercises()` and verify it returns exercises in sorted order.
+
+### 2.3 Create first exercise definition (`exercises/01_basics/01_init/`)
+- Write `exercise.toml`, `setup.sh`, and `verify.sh` for the &#34;init&#34; exercise per the spec.
+- **Test:** Run `setup.sh /tmp/test_init` then `verify.sh /tmp/test_init` — should fail. Run `git init` in the dir, then `verify.sh` — should pass (exit 0).
+
+---
+
+## Phase 3: Exercise Runner
+
+### 3.1 Setup runner (`runner.py` - setup)
+- Write `run_setup(exercise: Exercise, workspace_dir: Path) -&gt; Path` that:
+  - Computes the exercise working dir (`workspace_dir / exercise.order_key`).
+  - Removes existing dir if present (idempotent reset).
+  - Runs `setup.sh &lt;exercise_working_dir&gt;` as a subprocess.
+  - Returns the exercise working dir path.
+- **Test:** Call `run_setup()` for the init exercise, verify the directory exists and contains `hello.txt`.
+
+### 3.2 Verify runner (`runner.py` - verify)
+- Write `run_verify(exercise: Exercise, exercise_dir: Path) -&gt; VerifyResult` where `VerifyResult` is a dataclass with `success: bool`, `output: str`.
+  - Runs `verify.sh &lt;exercise_dir&gt;` as a subprocess, captures stdout+stderr.
+- **Test:** Set up the init exercise, call `run_verify()` — should fail. Run `git init`, call again — should succeed.
+
+---
+
+## Phase 4: Progress Tracking
+
+### 4.1 Progress module (`progress.py`)
+- Write `load_progress() -&gt; dict` that reads `~/.gitgym/progress.json` (returns empty structure if file doesn&#39;t exist).
+- Write `save_progress(data: dict)` that writes atomically.
+- Write `get_exercise_status(progress, exercise_key) -&gt; str` returning `&#34;not_started&#34;`, `&#34;in_progress&#34;`, or `&#34;completed&#34;`.
+- Write `mark_in_progress(progress, exercise_key)` and `mark_completed(progress, exercise_key)`.
+- Write `reset_exercise_progress(progress, exercise_key)` and `reset_all_progress()`.
+- Write `get_current_exercise(progress) -&gt; str | None` that returns the exercise key currently in progress.
+- **Test:** Create/load/save/modify progress in a temp dir. Verify JSON round-trips correctly. Verify status transitions.
+
+---
+
+## Phase 5: Display Formatting
+
+### 5.1 Display module (`display.py`)
+- Write helpers for terminal output:
+  - `print_exercise_header(exercise)` — prints title, topic, description, goal.
+  - `print_verify_success(message)` — green success output.
+  - `print_verify_failure(message)` — red failure output with suggestions.
+  - `print_hint(hint_text, current, total)` — formatted hint display.
+  - `print_progress_summary(exercises, progress)` — overall progress bar/summary.
+  - `print_exercise_list(exercises, progress)` — grouped list with status indicators.
+- **Test:** Call each function (smoke test — no crashes, output contains expected strings). Can capture stdout with `capsys` or `io.StringIO`.
+
+---
+
+## Phase 6: CLI Commands
+
+### 6.1 `gitgym list`
+- Implement `list` command: loads all exercises, loads progress, calls `print_exercise_list()`.
+- **Test:** `uv run gitgym list` prints exercises grouped by topic with status indicators.
+
+### 6.2 `gitgym start [exercise]`
+- If exercise name given: find it, run setup, mark in_progress, print header and exercise dir path.
+- If no name: find the next incomplete exercise (first `not_started` or `in_progress`), do the same.
+- Add git-not-installed check at startup.
+- **Test:** `uv run gitgym start init` creates the exercise dir and prints path. `uv run gitgym start` picks the first incomplete exercise.
+
+### 6.3 `gitgym next`
+- Alias for `gitgym start` with no argument.
+- **Test:** `uv run gitgym next` behaves identically to `uv run gitgym start`.
+
+### 6.4 `gitgym describe`
+- Prints current exercise description and goal (based on progress tracking for &#34;current&#34; exercise).
+- **Test:** Start an exercise, then `uv run gitgym describe` prints its description.
+
+### 6.5 `gitgym verify`
+- Determine current exercise from progress, locate exercise dir, run verify, display result.
+- On success: mark completed, suggest `gitgym next`.
+- On failure: show output, suggest `gitgym hint`.
+- **Test:** Start init exercise, run verify (fails), run `git init` in exercise dir, run verify (succeeds, progress updated).
+
+### 6.6 `gitgym hint`
+- Load current exercise and progress, determine how many hints have been shown, show next hint, increment `hints_used` in progress.
+- **Test:** Call hint multiple times, verify progressive hints are shown and &#34;no more hints&#34; appears at the end.
+
+### 6.7 `gitgym reset [exercise] [--all]`
+- `reset` (no args): reset current exercise — re-run setup.sh, set status to `not_started`.
+- `reset &lt;exercise&gt;`: reset specific exercise by name.
+- `reset --all`: delete entire workspace and progress file, re-create workspace.
+- **Test:** Start and complete an exercise, reset it, verify it&#39;s back to `not_started` and the repo is in initial state.
+
+### 6.8 `gitgym progress`
+- Show overall progress summary: completed/total, per-topic breakdown.
+- **Test:** Complete a couple exercises, run `gitgym progress`, verify counts are correct.
+
+---
+
+## Phase 7: Watch Mode
+
+### 7.1 Watcher module (`watcher.py`)
+- Implement a polling-based watcher (1s interval) that monitors the current exercise dir for filesystem changes.
+- On change: run `verify.sh`, display result, and if success mark completed.
+- Graceful exit on Ctrl+C.
+- Optionally use `watchdog` if installed, fall back to polling.
+- **Test:** Start watcher in a thread/subprocess, make a change in the exercise dir, verify that verification runs automatically. Test Ctrl+C terminates cleanly.
+
+### 7.2 `gitgym watch` CLI command
+- Wire `watcher.py` into the CLI.
+- **Test:** `uv run gitgym watch` starts watching and prints status updates.
+
+---
+
+## Phase 8: Exercise Content
+
+### 8.1 Basics exercises (01_basics)
+- `02_staging`: setup creates repo with untracked files; verify checks files are staged.
+- `03_status`: setup creates mixed state (staged, modified, untracked); verify checks specific files staged.
+- `04_first_commit`: setup creates repo with staged files; verify checks for a commit.
+- `05_gitignore`: setup creates repo with files that should be ignored; verify checks `.gitignore` exists and target files are excluded.
+- **Test:** For each exercise, run setup.sh, verify.sh (fail), perform the correct git action, verify.sh (pass).
+
+### 8.2 Committing exercises (02_committing)
+- `01_amend`, `02_multi_commit`, `03_diff` — per spec goals.
+- **Test:** Same pattern as 8.1.
+
+### 8.3 Branching exercises (03_branching)
+- `01_create_branch`, `02_switch_branches`, `03_delete_branch` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.4 Merging exercises (04_merging)
+- `01_fast_forward`, `02_three_way_merge`, `03_merge_conflict` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.5 History exercises (05_history)
+- `01_log_basics`, `02_log_graph`, `03_blame`, `04_show` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.6 Undoing Changes exercises (06_undoing)
+- `01_restore_file`, `02_unstage`, `03_revert`, `04_reset_soft`, `05_reset_mixed` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.7 Rebase exercises (07_rebase)
+- `01_basic_rebase`, `02_interactive_rebase`, `03_rebase_conflict` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.8 Stashing exercises (08_stashing)
+- `01_stash_basics`, `02_stash_pop_apply` — per spec goals.
+- **Test:** Same pattern.
+
+### 8.9 Advanced exercises (09_advanced)
+- `01_cherry_pick`, `02_bisect`, `03_tags`, `04_aliases` — per spec goals.
+- **Test:** Same pattern.
+
+---
+
+## Phase 9: Error Handling and Polish
+
+### 9.1 Git-not-installed detection
+- Check for `git` on PATH at CLI startup. Print clear error with install instructions if missing.
+- **Test:** Mock `shutil.which(&#34;git&#34;)` returning `None`, verify error message.
+
+### 9.2 Graceful error messages
+- Handle: no exercise in progress, corrupted exercise repo, setup script failure, unknown exercise name.
+- **Test:** Trigger each error condition, verify user-friendly messages.
+
+### 9.3 Package data inclusion
+- Ensure `exercises/` directory is included in the built package (configure in `pyproject.toml` or `hatch` settings).
+- **Test:** `uv build &amp;&amp; uv run pip show gitgym` lists exercise files. Or inspect the wheel.
+
+---
+
+## Dependency Graph (Summary)
+
+```
+1.1 → 1.2 → 2.1 → 2.2 → 2.3 → 3.1 → 3.2 → 4.1 → 5.1 → 6.1–6.8 → 7.1–7.2
+                                                                  ↓
+                                                             8.1–8.9 (can parallelize)
+                                                                  ↓
+                                                             9.1–9.3
+```
+
+Phases 1–6 are sequential. Phase 8 (exercise content) can be done in parallel once the runner and CLI are working. Phase 7 (watch) is independent of exercise content. Phase 9 is final polish.
+</pre></div><button class="expand-btn">Show more</button></div>
+</div></div></div>
+<div class="message tool-reply" id="msg-2026-02-18T04-27-27-645Z"><div class="message-header"><span class="role-label">Tool reply</span><a href="#msg-2026-02-18T04-27-27-645Z" class="timestamp-link"><time datetime="2026-02-18T04:27:27.645Z" data-timestamp="2026-02-18T04:27:27.645Z">2026-02-18T04:27:27.645Z</time></a></div><div class="message-content"><div class="tool-result"><div class="truncatable"><div class="truncatable-content"><pre>File created successfully at: /Users/enerrio/projects/git-gym/specs/PLAN.md</pre></div><button class="expand-btn">Show more</button></div></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-27-35-596Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-27-35-596Z" class="timestamp-link"><time datetime="2026-02-18T04:27:35.596Z" data-timestamp="2026-02-18T04:27:35.596Z">2026-02-18T04:27:35.596Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Plan written to <code>specs/PLAN.md</code>. It covers 9 phases with 27 independently testable tasks:</p>
+<ol>
+<li><strong>Project Scaffolding</strong> — uv init, package skeleton</li>
+<li><strong>Configuration &amp; Exercise Loading</strong> — config paths, TOML parsing, first exercise definition</li>
+<li><strong>Exercise Runner</strong> — setup and verify subprocess execution</li>
+<li><strong>Progress Tracking</strong> — JSON-based state management</li>
+<li><strong>Display Formatting</strong> — terminal output helpers</li>
+<li><strong>CLI Commands</strong> — all 8 commands (list, start, next, describe, verify, hint, reset, progress)</li>
+<li><strong>Watch Mode</strong> — polling-based auto-verification</li>
+<li><strong>Exercise Content</strong> — all 30 exercises across 9 topics</li>
+<li><strong>Error Handling &amp; Polish</strong> — git detection, graceful errors, packaging</li>
+</ol>
+<p>Each task includes a concrete <strong>Test</strong> criterion so you can verify it works before moving on. Phases 1–6 are sequential, phase 8 can be parallelized, and phase 7 is independent of exercise content.</p></div></div></div>
+<div class="message user" id="msg-2026-02-18T04-35-10-475Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-02-18T04-35-10-475Z" class="timestamp-link"><time datetime="2026-02-18T04:35:10.475Z" data-timestamp="2026-02-18T04:35:10.475Z">2026-02-18T04:35:10.475Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Read @specs/README.md. Based on this spec, generate an implementation plan 
+at specs/PLAN.md with small, ordered, independently testable tasks. </p>
+<p>Format each task as a markdown checkbox: <code>- [ ] Task description</code>. 
+Group them under phase headers but keep every task as a checkable item.
+When a task is completed, it will be marked <code>- [x]</code>.</p>
+<p>Do not implement anything yet.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-35-13-196Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-35-13-196Z" class="timestamp-link"><time datetime="2026-02-18T04:35:13.196Z" data-timestamp="2026-02-18T04:35:13.196Z">2026-02-18T04:35:13.196Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Let me start by reading the spec.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-35-13-987Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-35-13-987Z" class="timestamp-link"><time datetime="2026-02-18T04:35:13.987Z" data-timestamp="2026-02-18T04:35:13.987Z">2026-02-18T04:35:13.987Z</time></a></div><div class="message-content">
+<div class="tool-use" data-tool-id="toolu_018vhCMPwEUDFkaQ2nwc4Xeo"><div class="tool-header"><span class="tool-icon">⚙</span> Read</div><div class="truncatable"><div class="truncatable-content"><pre class="json">{
+  &#34;file_path&#34;: &#34;/Users/enerrio/projects/git-gym/specs/README.md&#34;
+}</pre></div><button class="expand-btn">Show more</button></div></div></div></div>
+<div class="message tool-reply" id="msg-2026-02-18T04-35-14-005Z"><div class="message-header"><span class="role-label">Tool reply</span><a href="#msg-2026-02-18T04-35-14-005Z" class="timestamp-link"><time datetime="2026-02-18T04:35:14.005Z" data-timestamp="2026-02-18T04:35:14.005Z">2026-02-18T04:35:14.005Z</time></a></div><div class="message-content"><div class="tool-result"><div class="truncatable"><div class="truncatable-content"><pre>     1→# gitgym - Specification Document
+     2→
+     3→An interactive CLI platform for learning git, inspired by [Rustlings](https://github.com/rust-lang/rustlings). Users work through progressively harder exercises that set up real git repositories in a safe, sandboxed workspace and verify that the user has achieved a goal state.
+     4→
+     5→## Overview
+     6→
+     7→| Attribute      | Value                                                             |
+     8→| -------------- | ----------------------------------------------------------------- |
+     9→| CLI command    | `gitgym`                                                          |
+    10→| Python package | `gitgym`                                                          |
+    11→| Python version | 3.12+                                                             |
+    12→| Distribution   | PyPI (`pip install gitgym` or `uv pip install gitgym`)            |
+    13→| Tooling        | `uv` for project management, dependency resolution, and packaging |
+    14→| License        | MIT                                                               |
+    15→
+    16→## Core Concepts
+    17→
+    18→### Exercises
+    19→
+    20→Each exercise presents the user with a pre-built git repository in a specific state (commits, branches, staged files, conflicts, etc.) and a clearly defined **goal**. The user must run real git commands in their own terminal to transform the repo from the initial state to the goal state. There are no quizzes — the exercises themselves test knowledge.
+    21→
+    22→### Sandbox / Workspace
+    23→
+    24→All exercise repos live in a **persistent dedicated workspace** at `~/.gitgym/exercises/`. This allows users to close their terminal and pick up where they left off. Repos are never created inside the user&#x27;s own projects.
+    25→
+    26→### Interaction Model
+    27→
+    28→The user interacts with exercise repos **directly in their terminal**. The typical workflow is:
+    29→
+    30→1. Run `gitgym start` or `gitgym next` to set up the current exercise.
+    31→2. `cd` into the exercise directory printed by gitgym.
+    32→3. Read the exercise description (also available via `gitgym describe`).
+    33→4. Run git commands directly in the exercise repo.
+    34→5. Run `gitgym verify` to check if the goal state is met, or use `gitgym watch` for automatic re-verification.
+    35→
+    36→## CLI Commands
+    37→
+    38→| Command                   | Description                                                               |
+    39→| ------------------------- | ------------------------------------------------------------------------- |
+    40→| `gitgym list`             | List all exercises grouped by topic, showing completion status            |
+    41→| `gitgym start [exercise]` | Set up an exercise repo. If no name given, starts the next incomplete one |
+    42→| `gitgym next`             | Alias for `gitgym start` with no argument (next incomplete exercise)      |
+    43→| `gitgym describe`         | Print the current exercise&#x27;s description and goal                         |
+    44→| `gitgym verify`           | Check if the current exercise&#x27;s goal state is met                         |
+    45→| `gitgym watch`            | Watch mode: automatically re-verify on repo changes                       |
+    46→| `gitgym hint`             | Show the next progressive hint (repeat for more specific hints)           |
+    47→| `gitgym reset`            | Reset the current exercise to its initial state                           |
+    48→| `gitgym reset &lt;exercise&gt;` | Reset a specific exercise by name                                         |
+    49→| `gitgym reset --all`      | Reset all exercises and clear progress                                    |
+    50→| `gitgym progress`         | Show overall progress summary                                             |
+    51→
+    52→## Exercise Structure
+    53→
+    54→### On Disk
+    55→
+    56→Each exercise is a folder under `exercises/` in the gitgym package:
+    57→
+    58→```
+    59→exercises/
+    60→  01_basics/
+    61→    01_init/
+    62→      exercise.toml
+    63→      setup.sh
+    64→      verify.sh
+    65→    02_staging/
+    66→      exercise.toml
+    67→      setup.sh
+    68→      verify.sh
+    69→  02_committing/
+    70→    01_first_commit/
+    71→      exercise.toml
+    72→      setup.sh
+    73→      verify.sh
+    74→    ...
+    75→  03_branching/
+    76→    ...
+    77→```
+    78→
+    79→The directory naming convention `NN_topic/NN_exercise` determines both the **topic grouping** and the **recommended order**.
+    80→
+    81→### exercise.toml
+    82→
+    83→```toml
+    84→[exercise]
+    85→name = &quot;init&quot;
+    86→topic = &quot;Basics&quot;
+    87→title = &quot;Initialize a Repository&quot;
+    88→description = &quot;&quot;&quot;
+    89→Every git journey starts with `git init`. In this exercise, you&#x27;ll \
+    90→initialize a new git repository in the provided directory.
+    91→&quot;&quot;&quot;
+    92→
+    93→[goal]
+    94→summary = &quot;The directory should be a valid git repository.&quot;
+    95→
+    96→[[hints]]
+    97→text = &quot;Look at the `git init` command.&quot;
+    98→
+    99→[[hints]]
+   100→text = &quot;Run `git init` inside the exercise directory.&quot;
+   101→
+   102→[[hints]]
+   103→text = &quot;Just run: git init&quot;
+   104→```
+   105→
+   106→**Fields:**
+   107→
+   108→| Field                  | Required | Description                                          |
+   109→| ---------------------- | -------- | ---------------------------------------------------- |
+   110→| `exercise.name`        | yes      | Unique identifier (matches folder name)              |
+   111→| `exercise.topic`       | yes      | Topic group for display purposes                     |
+   112→| `exercise.title`       | yes      | Human-readable title                                 |
+   113→| `exercise.description` | yes      | Full description shown to user (supports multi-line) |
+   114→| `goal.summary`         | yes      | Short description of the goal state                  |
+   115→| `hints`                | yes      | Array of progressive hints (shown one at a time)     |
+   116→
+   117→### setup.sh
+   118→
+   119→A bash script that **creates** the exercise repo&#x27;s initial state. It receives one argument: the path to the exercise working directory.
+   120→
+   121→```bash
+   122→#!/usr/bin/env bash
+   123→set -euo pipefail
+   124→
+   125→EXERCISE_DIR=&quot;$1&quot;
+   126→mkdir -p &quot;$EXERCISE_DIR&quot;
+   127→cd &quot;$EXERCISE_DIR&quot;
+   128→
+   129→# Example: create a directory with a file but no git repo
+   130→echo &quot;Hello, git!&quot; &gt; hello.txt
+   131→```
+   132→
+   133→Requirements:
+   134→
+   135→- Must be idempotent (running it twice produces the same state).
+   136→- Must only modify files under the provided `$EXERCISE_DIR`.
+   137→- Should not require network access.
+   138→- Must set `set -euo pipefail` at the top.
+   139→
+   140→### verify.sh
+   141→
+   142→A bash script that **checks** whether the exercise goal is met. It receives one argument: the path to the exercise working directory. Exit code 0 means success; non-zero means failure. Stdout/stderr is captured and shown to the user on failure.
+   143→
+   144→```bash
+   145→#!/usr/bin/env bash
+   146→set -euo pipefail
+   147→
+   148→EXERCISE_DIR=&quot;$1&quot;
+   149→cd &quot;$EXERCISE_DIR&quot;
+   150→
+   151→# Check that it&#x27;s a git repo
+   152→if [ ! -d &quot;.git&quot; ]; then
+   153→    echo &quot;This directory is not a git repository yet.&quot;
+   154→    echo &quot;Use &#x27;git init&#x27; to initialize it.&quot;
+   155→    exit 1
+   156→fi
+   157→
+   158→echo &quot;Great job! You initialized a git repository.&quot;
+   159→exit 0
+   160→```
+   161→
+   162→Requirements:
+   163→
+   164→- Exit 0 on success, non-zero on failure.
+   165→- Print a helpful message on failure (shown to the user).
+   166→- Print a congratulatory/informative message on success.
+   167→- Must only read from the provided `$EXERCISE_DIR`.
+   168→
+   169→## Topics and Exercise Curriculum
+   170→
+   171→### 01 - Basics
+   172→
+   173→| #   | Exercise     | Goal                                                 |
+   174→| --- | ------------ | ---------------------------------------------------- |
+   175→| 01  | init         | Initialize a git repository                          |
+   176→| 02  | staging      | Stage files with `git add`                           |
+   177→| 03  | status       | Interpret `git status` and stage specific files      |
+   178→| 04  | first_commit | Create a commit with a message                       |
+   179→| 05  | gitignore    | Create a `.gitignore` to exclude files from tracking |
+   180→
+   181→### 02 - Committing
+   182→
+   183→| #   | Exercise     | Goal                                                   |
+   184→| --- | ------------ | ------------------------------------------------------ |
+   185→| 01  | amend        | Amend the most recent commit message                   |
+   186→| 02  | multi_commit | Create a series of meaningful commits                  |
+   187→| 03  | diff         | Use `git diff` to understand changes before committing |
+   188→
+   189→### 03 - Branching
+   190→
+   191→| #   | Exercise        | Goal                              |
+   192→| --- | --------------- | --------------------------------- |
+   193→| 01  | create_branch   | Create and switch to a new branch |
+   194→| 02  | switch_branches | Switch between existing branches  |
+   195→| 03  | delete_branch   | Delete a merged branch            |
+   196→
+   197→### 04 - Merging
+   198→
+   199→| #   | Exercise        | Goal                         |
+   200→| --- | --------------- | ---------------------------- |
+   201→| 01  | fast_forward    | Perform a fast-forward merge |
+   202→| 02  | three_way_merge | Perform a three-way merge    |
+   203→| 03  | merge_conflict  | Resolve a merge conflict     |
+   204→
+   205→### 05 - History
+   206→
+   207→| #   | Exercise   | Goal                                                       |
+   208→| --- | ---------- | ---------------------------------------------------------- |
+   209→| 01  | log_basics | Use `git log` to find information about past commits       |
+   210→| 02  | log_graph  | Use `git log --oneline --graph --all` to visualize history |
+   211→| 03  | blame      | Use `git blame` to find who changed a line                 |
+   212→| 04  | show       | Use `git show` to inspect a specific commit                |
+   213→
+   214→### 06 - Undoing Changes
+   215→
+   216→| #   | Exercise     | Goal                                                       |
+   217→| --- | ------------ | ---------------------------------------------------------- |
+   218→| 01  | restore_file | Restore a file to its last committed state                 |
+   219→| 02  | unstage      | Unstage a file without losing changes                      |
+   220→| 03  | revert       | Revert a commit without rewriting history                  |
+   221→| 04  | reset_soft   | Use `git reset --soft` to uncommit but keep changes staged |
+   222→| 05  | reset_mixed  | Use `git reset` to uncommit and unstage changes            |
+   223→
+   224→### 07 - Rebase
+   225→
+   226→| #   | Exercise           | Goal                                    |
+   227→| --- | ------------------ | --------------------------------------- |
+   228→| 01  | basic_rebase       | Rebase a feature branch onto main       |
+   229→| 02  | interactive_rebase | Squash commits using interactive rebase |
+   230→| 03  | rebase_conflict    | Resolve conflicts during a rebase       |
+   231→
+   232→### 08 - Stashing
+   233→
+   234→| #   | Exercise        | Goal                                                      |
+   235→| --- | --------------- | --------------------------------------------------------- |
+   236→| 01  | stash_basics    | Stash uncommitted changes and reapply them                |
+   237→| 02  | stash_pop_apply | Understand the difference between `stash pop` and `apply` |
+   238→
+   239→### 09 - Advanced
+   240→
+   241→| #   | Exercise    | Goal                                     |
+   242→| --- | ----------- | ---------------------------------------- |
+   243→| 01  | cherry_pick | Cherry-pick a commit from another branch |
+   244→| 02  | bisect      | Use `git bisect` to find a buggy commit  |
+   245→| 03  | tags        | Create and manage tags                   |
+   246→| 04  | aliases     | Configure git aliases                    |
+   247→
+   248→## Progress Tracking
+   249→
+   250→Progress is stored in `~/.gitgym/progress.json`:
+   251→
+   252→```json
+   253→{
+   254→  &quot;version&quot;: 1,
+   255→  &quot;exercises&quot;: {
+   256→    &quot;01_basics/01_init&quot;: {
+   257→      &quot;status&quot;: &quot;completed&quot;,
+   258→      &quot;completed_at&quot;: &quot;2026-02-16T10:30:00Z&quot;,
+   259→      &quot;hints_used&quot;: 0
+   260→    },
+   261→    &quot;01_basics/02_staging&quot;: {
+   262→      &quot;status&quot;: &quot;in_progress&quot;,
+   263→      &quot;started_at&quot;: &quot;2026-02-16T10:35:00Z&quot;,
+   264→      &quot;hints_used&quot;: 1
+   265→    }
+   266→  }
+   267→}
+   268→```
+   269→
+   270→**Statuses:** `not_started` (default / absent), `in_progress`, `completed`.
+   271→
+   272→The `reset` command updates progress accordingly:
+   273→
+   274→- `reset &lt;exercise&gt;` sets that exercise back to `not_started` and re-runs `setup.sh`.
+   275→- `reset --all` deletes progress.json and re-creates the entire workspace.
+   276→
+   277→## Watch Mode
+   278→
+   279→`gitgym watch` uses filesystem polling (via `watchdog` or simple polling loop) to detect changes in the current exercise directory. When changes are detected, it automatically runs `verify.sh` and displays the result. This provides a Rustlings-like experience where the user works in one terminal and sees verification results update in another.
+   280→
+   281→Polling interval: 1 second (configurable).
+   282→
+   283→## Progressive Hints
+   284→
+   285→Hints are defined in `exercise.toml` as an ordered array. Each call to `gitgym hint` reveals the next hint in the sequence. The number of hints used is tracked in `progress.json`.
+   286→
+   287→Example output:
+   288→
+   289→```
+   290→$ gitgym hint
+   291→Hint 1/3: Look at the `git init` command.
+   292→
+   293→$ gitgym hint
+   294→Hint 2/3: Run `git init` inside the exercise directory.
+   295→
+   296→$ gitgym hint
+   297→Hint 3/3: Just run: git init
+   298→(No more hints available.)
+   299→```
+   300→
+   301→## Project Structure (Python Package)
+   302→
+   303→```
+   304→gitgym/
+   305→  pyproject.toml            # uv-managed project config (PEP 621)
+   306→  uv.lock                   # uv lockfile (committed to repo)
+   307→  LICENSE
+   308→  README.md
+   309→  src/
+   310→    gitgym/
+   311→      __init__.py
+   312→      __main__.py            # python -m gitgym support
+   313→      cli.py                 # CLI entry point (click)
+   314→      config.py              # Paths, constants
+   315→      exercise.py            # Exercise loading/parsing
+   316→      runner.py              # Setup and verify execution
+   317→      progress.py            # Progress tracking
+   318→      watcher.py             # Watch mode implementation
+   319→      display.py             # Terminal output formatting
+   320→  exercises/                 # Exercise definitions (shipped with package)
+   321→    01_basics/
+   322→      01_init/
+   323→        exercise.toml
+   324→        setup.sh
+   325→        verify.sh
+   326→      ...
+   327→  tests/
+   328→    ...
+   329→```
+   330→
+   331→## Dependencies and Tooling
+   332→
+   333→The project uses **uv** for all Python project management: dependency resolution, virtual environments, locking, and packaging.
+   334→
+   335→### Runtime Dependencies
+   336→
+   337→| Dependency | Purpose                     | Required                       |
+   338→| ---------- | --------------------------- | ------------------------------ |
+   339→| `click`    | CLI framework               | yes                            |
+   340→| `tomllib`  | TOML parsing (stdlib 3.11+) | stdlib                         |
+   341→| `watchdog` | Filesystem watching         | optional (fallback to polling) |
+   342→
+   343→### Development Workflow
+   344→
+   345→```bash
+   346→# Clone and set up
+   347→git clone &lt;repo-url&gt; &amp;&amp; cd gitgym
+   348→uv sync                    # Create venv, install deps from lockfile
+   349→
+   350→# Run during development
+   351→uv run gitgym              # Run the CLI via uv
+   352→
+   353→# Add a dependency
+   354→uv add &lt;package&gt;           # Adds to pyproject.toml and updates uv.lock
+   355→
+   356→# Add a dev dependency
+   357→uv add --dev &lt;package&gt;
+   358→
+   359→# Run tests
+   360→uv run pytest
+   361→
+   362→# Build for distribution
+   363→uv build                   # Creates sdist and wheel in dist/
+   364→
+   365→# Publish to PyPI
+   366→uv publish
+   367→```
+   368→
+   369→### pyproject.toml (key sections)
+   370→
+   371→```toml
+   372→[project]
+   373→name = &quot;gitgym&quot;
+   374→version = &quot;0.1.0&quot;
+   375→requires-python = &quot;&gt;=3.12&quot;
+   376→dependencies = [
+   377→    &quot;click&quot;,
+   378→]
+   379→
+   380→[project.optional-dependencies]
+   381→watch = [&quot;watchdog&quot;]
+   382→
+   383→[project.scripts]
+   384→gitgym = &quot;gitgym.cli:main&quot;
+   385→
+   386→[build-system]
+   387→requires = [&quot;hatchling&quot;]
+   388→build-backend = &quot;hatchling.build&quot;
+   389→```
+   390→
+   391→## Error Handling
+   392→
+   393→- **Git not installed:** Detect at startup, print clear error with install instructions.
+   394→- **Exercise repo corrupted:** Suggest `gitgym reset` to re-create the exercise.
+   395→- **Setup script failure:** Print the script&#x27;s stderr and suggest filing a bug.
+   396→- **Verify script failure (non-goal):** Print error and suggest `gitgym reset`.
+   397→- **No exercise in progress:** Print helpful message pointing to `gitgym start` or `gitgym list`.
+   398→
+   399→## Open Source Considerations
+   400→
+   401→- MIT License.
+   402→- Contributing guide explaining how to add new exercises (TOML + setup.sh + verify.sh).
+   403→- CI pipeline running exercise setup + verify scripts to ensure they work.
+   404→- All exercise content should be beginner-friendly with clear, jargon-free descriptions.
+   405→
+   406→## Non-Goals (Explicitly Out of Scope)
+   407→
+   408→- **Remote operations:** No exercises involving `push`, `pull`, `fetch`, or remote repos.
+   409→- **Web UI:** CLI only.
+   410→- **Quizzes:** Exercises serve as the knowledge test.
+   411→- **Multi-language support:** English only (initially).
+   412→- **GUI:** No graphical interface.
+   413→</pre></div><button class="expand-btn">Show more</button></div></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-35-16-240Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-35-16-240Z" class="timestamp-link"><time datetime="2026-02-18T04:35:16.240Z" data-timestamp="2026-02-18T04:35:16.240Z">2026-02-18T04:35:16.240Z</time></a></div><div class="message-content">
+<div class="thinking"><div class="thinking-label">Thinking</div><p>Now I have a thorough understanding of the spec. Let me create a detailed implementation plan.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-35-16-675Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-35-16-675Z" class="timestamp-link"><time datetime="2026-02-18T04:35:16.675Z" data-timestamp="2026-02-18T04:35:16.675Z">2026-02-18T04:35:16.675Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Now I'll create the implementation plan.</p></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-36-04-284Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-36-04-284Z" class="timestamp-link"><time datetime="2026-02-18T04:36:04.284Z" data-timestamp="2026-02-18T04:36:04.284Z">2026-02-18T04:36:04.284Z</time></a></div><div class="message-content"><div class="file-tool write-tool" data-tool-id="toolu_017W8gKgHYohkk3wGHL9HcAd">
+<div class="file-tool-header write-header"><span class="file-tool-icon">📝</span> Write <span class="file-tool-path">PLAN.md</span></div>
+<div class="file-tool-fullpath">/Users/enerrio/projects/git-gym/specs/PLAN.md</div>
+<div class="truncatable"><div class="truncatable-content"><pre class="file-content"># gitgym - Implementation Plan
+
+Each task is small and independently testable. Complete them in order; check off each box when done.
+
+---
+
+## Phase 1: Project Scaffolding
+
+- [ ] Initialize a `uv` project: run `uv init`, set up `pyproject.toml` with project metadata, Python &gt;=3.12, `click` dependency, `[project.scripts] gitgym = &#34;gitgym.cli:main&#34;`, and hatchling build backend
+- [ ] Create the source package directory `src/gitgym/` with `__init__.py` (version string) and `__main__.py` (`from gitgym.cli import main; main()`)
+- [ ] Create `src/gitgym/config.py` with path constants: `WORKSPACE_DIR = ~/.gitgym/exercises/`, `PROGRESS_FILE = ~/.gitgym/progress.json`, `EXERCISES_DIR` (package-relative `exercises/` directory)
+- [ ] Create the empty `exercises/` directory at project root (will hold exercise definitions, shipped with the package)
+- [ ] Configure `pyproject.toml` so that `exercises/` is included in the built package (hatchling `[tool.hatch.build]` settings)
+- [ ] Run `uv sync` and verify `uv run gitgym --help` prints output without error
+
+## Phase 2: Exercise Loading
+
+- [ ] Create `src/gitgym/exercise.py` with an `Exercise` dataclass: `name`, `topic`, `title`, `description`, `goal_summary`, `hints` (list of strings), `path` (path to exercise directory on disk)
+- [ ] Implement `load_exercise(exercise_dir: Path) -&gt; Exercise` that reads `exercise.toml` from a directory and returns an `Exercise` instance
+- [ ] Implement `load_all_exercises() -&gt; list[Exercise]` that discovers all `NN_topic/NN_exercise/` directories under `EXERCISES_DIR`, loads each, and returns them sorted by directory name
+- [ ] Write tests: create a temp directory with a sample `exercise.toml`, verify `load_exercise` parses all fields correctly
+- [ ] Write tests: create a temp tree with multiple topics/exercises, verify `load_all_exercises` returns them in order
+
+## Phase 3: Progress Tracking
+
+- [ ] Create `src/gitgym/progress.py` with functions: `load_progress() -&gt; dict`, `save_progress(data: dict)`, reading/writing `~/.gitgym/progress.json`
+- [ ] Implement `get_exercise_status(exercise_key: str) -&gt; str` returning `&#34;not_started&#34;`, `&#34;in_progress&#34;`, or `&#34;completed&#34;`
+- [ ] Implement `mark_in_progress(exercise_key: str)` — sets status to `&#34;in_progress&#34;` with `started_at` timestamp
+- [ ] Implement `mark_completed(exercise_key: str)` — sets status to `&#34;completed&#34;` with `completed_at` timestamp
+- [ ] Implement `increment_hints_used(exercise_key: str)` — bumps the `hints_used` counter
+- [ ] Implement `reset_exercise_progress(exercise_key: str)` — removes the exercise entry from progress
+- [ ] Implement `reset_all_progress()` — deletes the progress file
+- [ ] Implement `get_current_exercise() -&gt; str | None` — returns the key of the exercise currently `in_progress` (or `None`)
+- [ ] Write tests for each function using a temp file for progress.json
+
+## Phase 4: Exercise Runner (setup &amp; verify)
+
+- [ ] Create `src/gitgym/runner.py` with `run_setup(exercise: Exercise) -&gt; bool` that runs `setup.sh` via `subprocess`, passing the workspace exercise path as `$1`; returns True on success
+- [ ] Implement `run_verify(exercise: Exercise) -&gt; tuple[bool, str]` that runs `verify.sh`, captures stdout/stderr, returns `(success, output)`
+- [ ] Ensure both functions handle missing scripts, non-executable scripts, and non-zero exit codes gracefully with clear error messages
+- [ ] Write tests: create a trivial setup.sh and verify.sh in a temp dir, confirm `run_setup` creates expected files and `run_verify` returns correct pass/fail
+
+## Phase 5: Display Helpers
+
+- [ ] Create `src/gitgym/display.py` with helper functions for formatted terminal output: `print_success(msg)`, `print_error(msg)`, `print_info(msg)`, `print_exercise_header(exercise)` using click styling
+- [ ] Implement `print_exercise_list(exercises, progress)` — formats the grouped exercise list with completion indicators
+- [ ] Implement `print_progress_summary(exercises, progress)` — prints overall stats (completed / total, per-topic breakdown)
+
+## Phase 6: CLI Commands (Core)
+
+- [ ] Create `src/gitgym/cli.py` with a `click.Group` named `main` and a git-installed check that runs before any command
+- [ ] Implement `gitgym list` — calls `load_all_exercises()`, loads progress, delegates to `print_exercise_list`
+- [ ] Implement `gitgym start [exercise]` — if name given, set up that exercise; if not, find next incomplete exercise; run `setup.sh`, mark `in_progress`, print the exercise path and description
+- [ ] Implement `gitgym next` — alias for `gitgym start` with no argument
+- [ ] Implement `gitgym describe` — find the current in-progress exercise, print its description and goal
+- [ ] Implement `gitgym verify` — find the current exercise, run `verify.sh`, print result, mark completed on success
+- [ ] Implement `gitgym hint` — find the current exercise, read `hints_used` from progress, show the next hint, increment counter
+- [ ] Implement `gitgym reset` / `gitgym reset &lt;exercise&gt;` — re-run `setup.sh`, reset progress entry
+- [ ] Implement `gitgym reset --all` — delete workspace and progress, print confirmation
+- [ ] Implement `gitgym progress` — load exercises and progress, delegate to `print_progress_summary`
+- [ ] Write CLI integration tests: invoke each command via `click.testing.CliRunner` with a temp workspace
+
+## Phase 7: Watch Mode
+
+- [ ] Create `src/gitgym/watcher.py` with a polling-based `watch(exercise)` loop that checks mtime of files in the exercise directory every 1 second
+- [ ] On detected change, run `verify.sh` and display the result; on success, mark completed and stop
+- [ ] Add optional `watchdog`-based implementation behind a try/except import, falling back to polling
+- [ ] Implement `gitgym watch` CLI command that starts watch mode for the current exercise
+- [ ] Write tests: modify a file in a temp exercise dir, verify the watcher detects the change
+
+## Phase 8: Error Handling &amp; Edge Cases
+
+- [ ] Add startup check for `git` binary availability; print install instructions if missing
+- [ ] Handle &#34;no exercise in progress&#34; for `describe`, `verify`, `hint`, `watch` with a helpful message
+- [ ] Handle corrupted/missing exercise repo (suggest `gitgym reset`)
+- [ ] Handle setup.sh failure (print stderr, suggest filing a bug)
+- [ ] Handle verify.sh unexpected crash vs. normal failure (distinguish script error from goal-not-met)
+
+## Phase 9: First Exercise Set (01_basics)
+
+- [ ] Create `exercises/01_basics/01_init/` with `exercise.toml`, `setup.sh` (creates dir with a file, no git repo), `verify.sh` (checks `.git/` exists)
+- [ ] Create `exercises/01_basics/02_staging/` — setup creates a repo with an untracked file; verify checks the file is staged
+- [ ] Create `exercises/01_basics/03_status/` — setup creates a repo with mixed tracked/untracked/modified files; verify checks specific files are staged
+- [ ] Create `exercises/01_basics/04_first_commit/` — setup creates a repo with staged files; verify checks for at least one commit with a non-empty message
+- [ ] Create `exercises/01_basics/05_gitignore/` — setup creates a repo with files that should be ignored; verify checks `.gitignore` exists and specified files are excluded
+- [ ] Test each exercise end-to-end: run setup.sh, perform the expected git actions, run verify.sh, confirm exit 0
+
+## Phase 10: Remaining Exercises (02–09)
+
+- [ ] Create `exercises/02_committing/` exercises (amend, multi_commit, diff) with setup/verify scripts
+- [ ] Create `exercises/03_branching/` exercises (create_branch, switch_branches, delete_branch)
+- [ ] Create `exercises/04_merging/` exercises (fast_forward, three_way_merge, merge_conflict)
+- [ ] Create `exercises/05_history/` exercises (log_basics, log_graph, blame, show)
+- [ ] Create `exercises/06_undoing/` exercises (restore_file, unstage, revert, reset_soft, reset_mixed)
+- [ ] Create `exercises/07_rebase/` exercises (basic_rebase, interactive_rebase, rebase_conflict)
+- [ ] Create `exercises/08_stashing/` exercises (stash_basics, stash_pop_apply)
+- [ ] Create `exercises/09_advanced/` exercises (cherry_pick, bisect, tags, aliases)
+- [ ] Test every exercise end-to-end: setup → solve → verify
+
+## Phase 11: Packaging &amp; Distribution
+
+- [ ] Verify `uv build` produces a working wheel/sdist that includes `exercises/`
+- [ ] Test install from wheel in a clean venv: `pip install dist/*.whl &amp;&amp; gitgym list`
+- [ ] Add a `README.md` for PyPI with usage instructions
+- [ ] Ensure `gitgym --version` prints the version from `pyproject.toml`
+</pre></div><button class="expand-btn">Show more</button></div>
+</div></div></div>
+<div class="message tool-reply" id="msg-2026-02-18T04-38-31-903Z"><div class="message-header"><span class="role-label">Tool reply</span><a href="#msg-2026-02-18T04-38-31-903Z" class="timestamp-link"><time datetime="2026-02-18T04:38:31.903Z" data-timestamp="2026-02-18T04:38:31.903Z">2026-02-18T04:38:31.903Z</time></a></div><div class="message-content"><div class="tool-result"><div class="truncatable"><div class="truncatable-content"><pre>File created successfully at: /Users/enerrio/projects/git-gym/specs/PLAN.md</pre></div><button class="expand-btn">Show more</button></div></div></div></div>
+<div class="message assistant" id="msg-2026-02-18T04-38-42-124Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-02-18T04-38-42-124Z" class="timestamp-link"><time datetime="2026-02-18T04:38:42.124Z" data-timestamp="2026-02-18T04:38:42.124Z">2026-02-18T04:38:42.124Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>The implementation plan is ready at <code>specs/PLAN.md</code>. It has 11 phases with 60 checkable tasks, ordered so each builds on the previous:</p>
+<ol>
+<li><strong>Project Scaffolding</strong> — uv project, pyproject.toml, package structure</li>
+<li><strong>Exercise Loading</strong> — parse exercise.toml, discover exercises</li>
+<li><strong>Progress Tracking</strong> — progress.json CRUD operations</li>
+<li><strong>Exercise Runner</strong> — subprocess execution of setup.sh/verify.sh</li>
+<li><strong>Display Helpers</strong> — formatted terminal output</li>
+<li><strong>CLI Commands (Core)</strong> — all 10 commands via click</li>
+<li><strong>Watch Mode</strong> — polling + optional watchdog</li>
+<li><strong>Error Handling</strong> — edge cases and helpful messages</li>
+<li><strong>First Exercise Set</strong> — 01_basics (5 exercises)</li>
+<li><strong>Remaining Exercises</strong> — topics 02–09</li>
+<li><strong>Packaging &amp; Distribution</strong> — build, install, publish</li>
+</ol></div></div></div>
+<div class="message user" id="msg-2026-02-18T04-43-08-600Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-02-18T04-43-08-600Z" class="timestamp-link"><time datetime="2026-02-18T04:43:08.600Z" data-timestamp="2026-02-18T04:43:08.600Z">2026-02-18T04:43:08.600Z</time></a></div><div class="message-content">
+<div class="user-content"><p><local-command-caveat>Caveat: The messages below were generated by the user while running local commands. DO NOT respond to these messages or otherwise consider them in your response unless the user explicitly asks you to.</local-command-caveat></p></div></div></div>
+<div class="message user" id="msg-2026-02-18T04-43-08-599Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-02-18T04-43-08-599Z" class="timestamp-link"><time datetime="2026-02-18T04:43:08.599Z" data-timestamp="2026-02-18T04:43:08.599Z">2026-02-18T04:43:08.599Z</time></a></div><div class="message-content">
+<div class="user-content"><p><command-name>/exit</command-name>
+            <command-message>exit</command-message>
+            <command-args></command-args></p></div></div></div>
+        
+
+<div class="pagination">
+<a href="index.html" class="index-link">Index</a>
+<a href="page-001.html">&larr; Prev</a>
+<a href="page-001.html">1</a>
+<span class="current">2</span>
+<a href="page-003.html">3</a>
+<a href="page-003.html">Next &rarr;</a>
+</div>
+
+    </div>
+    <script>
+document.querySelectorAll('time[data-timestamp]').forEach(function(el) {
+    const timestamp = el.getAttribute('data-timestamp');
+    const date = new Date(timestamp);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    const timeStr = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    if (isToday) { el.textContent = timeStr; }
+    else { el.textContent = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + timeStr; }
+});
+document.querySelectorAll('pre.json').forEach(function(el) {
+    let text = el.textContent;
+    text = text.replace(/"([^"]+)":/g, '<span style="color: #ce93d8">"$1"</span>:');
+    text = text.replace(/: "([^"]*)"/g, ': <span style="color: #81d4fa">"$1"</span>');
+    text = text.replace(/: (\d+)/g, ': <span style="color: #ffcc80">$1</span>');
+    text = text.replace(/: (true|false|null)/g, ': <span style="color: #f48fb1">$1</span>');
+    el.innerHTML = text;
+});
+document.querySelectorAll('.truncatable').forEach(function(wrapper) {
+    const content = wrapper.querySelector('.truncatable-content');
+    const btn = wrapper.querySelector('.expand-btn');
+    if (content.scrollHeight > 250) {
+        wrapper.classList.add('truncated');
+        btn.addEventListener('click', function() {
+            if (wrapper.classList.contains('truncated')) { wrapper.classList.remove('truncated'); wrapper.classList.add('expanded'); btn.textContent = 'Show less'; }
+            else { wrapper.classList.remove('expanded'); wrapper.classList.add('truncated'); btn.textContent = 'Show more'; }
+        });
+    }
+});
+</script>
+</body>
+</html>
